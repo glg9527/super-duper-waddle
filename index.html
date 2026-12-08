@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>背单词100</title>
+<style>
+:root{
+  --bg:#f2f5f9; --card:#ffffff; --ink:#1a2332; --sub:#5b6b82; --line:#dde4ee;
+  --blue:#2563eb; --blue-d:#1d4ed8; --green:#16a34a; --green-bg:#e8f7ee;
+  --red:#dc2626; --red-bg:#fdecec; --amber:#d97706; --amber-bg:#fef3d9;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;min-height:48px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 32px}
+h1{font-size:26px;margin:6px 0 4px}
+.sub{color:var(--sub);font-size:15px;line-height:1.6}
+.view{display:none}
+.view.on{display:block}
+/* top progress */
+.topbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px}
+.topbox .big{font-size:20px;font-weight:700}
+.bar{height:14px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .25s}
+.counts{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.counts b{color:var(--ink)}
+/* home entries */
+.entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:12px;font-size:19px;font-weight:700;color:var(--ink)}
+.entry small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:3px}
+.entry .ic{font-size:30px;line-height:1}
+.entry:active{border-color:var(--blue)}
+.tipbox{background:#eef4ff;border:1px solid #cfdefc;border-radius:var(--radius);padding:14px 16px;font-size:15px;line-height:1.7;margin-top:6px}
+.tipbox b{color:var(--blue-d)}
+/* toolbar */
+.backbtn{background:none;border:none;color:var(--blue);font-size:17px;font-weight:700;padding:8px 4px;min-height:44px}
+.vtitle{font-size:22px;font-weight:800;margin:2px 0 10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:0 16px;font-size:16px;font-weight:600;color:var(--ink);min-height:44px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.modeRow{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:15px;color:var(--sub)}
+.modeRow .chip{min-height:40px;font-size:15px;padding:0 14px}
+/* card */
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 18px 22px;text-align:center;box-shadow:0 2px 10px rgba(30,50,90,.06)}
+.wcard .pg{display:inline-block;font-size:13px;color:var(--sub);background:#eef1f6;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.en{font-size:40px;font-weight:800;line-height:1.25;word-break:break-word}
+.en.long{font-size:30px}
+.ipa{font-size:21px;color:var(--blue-d);margin-top:10px}
+.read{font-size:18px;color:var(--sub);margin-top:8px;line-height:1.5}
+.speakbtn{margin-top:18px;background:var(--blue);color:#fff;border:none;border-radius:99px;font-size:19px;font-weight:700;padding:0 30px;min-height:54px}
+.speakbtn:active{background:var(--blue-d)}
+.answer{margin-top:20px;border-top:1px dashed var(--line);padding-top:18px;text-align:left}
+.zh{font-size:30px;font-weight:800;text-align:center}
+.tip{margin-top:12px;background:var(--amber-bg);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.65}
+.tip b{color:var(--amber)}
+.hiddenAns{display:none}
+.row2{display:flex;gap:10px;margin-top:14px}
+.row2 button{flex:1;border-radius:14px;font-size:18px;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:56px}
+.row2 .know{background:var(--green);border-color:var(--green);color:#fff}
+.row2 .unk{background:#fff;border-color:var(--red);color:var(--red)}
+.row2 .showans{background:#eef4ff;border-color:#bcd0fb;color:var(--blue-d)}
+.navrow{display:flex;gap:10px;margin-top:10px}
+.navrow button{flex:1;border-radius:14px;font-size:17px;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 18px;text-align:center;font-size:17px;line-height:1.7;color:var(--sub)}
+/* quiz */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 18px;box-shadow:0 2px 10px rgba(30,50,90,.06)}
+.qzh{font-size:32px;font-weight:800;text-align:center;margin:8px 0 4px}
+.qhint{text-align:center;color:var(--sub);font-size:15px;margin-bottom:16px}
+.opt{display:block;width:100%;text-align:left;background:#f7f9fc;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font-size:20px;font-weight:600;margin-bottom:10px;color:var(--ink);min-height:56px}
+.opt small{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:2px}
+.opt.right{background:var(--green-bg);border-color:var(--green);color:#14532d}
+.opt.wrong{background:var(--red-bg);border-color:var(--red);color:#7f1d1d}
+.opt:disabled{opacity:1}
+.qfb{text-align:center;font-size:18px;font-weight:700;margin:12px 0;min-height:26px}
+.nextbtn{width:100%;background:var(--blue);color:#fff;border:none;border-radius:14px;font-size:18px;font-weight:700;min-height:56px}
+.score{text-align:center;padding:10px 0}
+.score .n{font-size:52px;font-weight:800;color:var(--blue-d)}
+/* list */
+.search{width:100%;font-size:18px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px;min-height:54px;font-family:inherit}
+.lrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px;margin-bottom:8px;text-align:left;width:100%}
+.lrow .main{flex:1;min-width:0}
+.lrow .len{font-size:19px;font-weight:700;word-break:break-word}
+.lrow .lipa{font-size:14px;color:var(--blue-d)}
+.lrow .lzh{font-size:15px;color:var(--sub);margin-top:2px}
+.lrow .num{font-size:13px;color:#93a3b8;width:26px;text-align:center;flex:none}
+.iconbtn{flex:none;width:48px;height:48px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#f7f9fc;font-size:20px;color:var(--ink)}
+.iconbtn.starred{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.foot{color:#93a3b8;font-size:13px;text-align:center;margin-top:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 首页 -->
+<section class="view on" id="v-home">
+  <h1>背单词100</h1>
+  <p class="sub">就是你笔记本两页上的100个词：英文 + 音标 + 读法 + 小技巧，慢慢背，不着急。</p>
+  <div class="topbox">
+    <div class="big">总进度：已记住 <span id="homeKnown">0</span> / 100</div>
+    <div class="bar"><i id="homeBar" style="width:0%"></i></div>
+    <div class="counts"><span>没记住 <b id="homeUnk">0</b> 个</span><span>·</span><span>还没背 <b id="homeRest">100</b> 个</span></div>
+  </div>
+  <button class="entry" id="goCard"><span class="ic">🃏</span><span>背单词<small>一张一张翻卡片，看读法和小技巧</small></span></button>
+  <button class="entry" id="goQuiz"><span class="ic">✏️</span><span>自测<small>看中文选英文，一轮10题，看看记住多少</small></span></button>
+  <button class="entry" id="goList"><span class="ic">📖</span><span>词表<small>100个词全列出来，能搜、能点读</small></span></button>
+  <div class="tipbox"><b>背词小窍门：</b>先点 🔊 听一遍，跟着读出声，再看“读法”分节念两遍，最后翻面看中文。记不住很正常，点 ★ 标上，之后用“只看没记住的”反复背带 ★ 的就行。</div>
+</section>
+
+<!-- 单词卡 -->
+<section class="view" id="v-card">
+  <button class="backbtn" data-back>← 返回首页</button>
+  <div class="vtitle">背单词</div>
+  <div class="filters" id="cardFilters">
+    <button class="chip on" data-f="all">全部</button>
+    <button class="chip" data-f="p1">第1页</button>
+    <button class="chip" data-f="p2">第2页</button>
+    <button class="chip" data-f="unk">只看没记住 ★</button>
+  </div>
+  <div class="modeRow"><span>顺序：</span>
+    <button class="chip on" id="mSeq">按顺序</button>
+    <button class="chip" id="mRnd">随机</button>
+  </div>
+  <div class="topbox" style="padding:12px 14px">
+    <div class="counts" style="font-size:15px"><span>第 <b id="cPos">1</b> / <b id="cTotal">100</b> 张</span><span>·</span><span>已记住 <b id="cKnown">0</b></span><span>·</span><span>没记住 <b id="cUnk">0</b></span></div>
+    <div class="bar" style="margin-bottom:2px"><i id="cBar" style="width:0%"></i></div>
+  </div>
+  <div id="cardArea"></div>
+</section>
+
+<!-- 自测 -->
+<section class="view" id="v-quiz">
+  <button class="backbtn" data-back>← 返回首页</button>
+  <div class="vtitle">自测 · 看中文选英文</div>
+  <div id="quizArea"></div>
+</section>
+
+<!-- 词表 -->
+<section class="view" id="v-list">
+  <button class="backbtn" data-back>← 返回首页</button>
+  <div class="vtitle">词表（共100个）</div>
+  <input class="search" id="searchBox" type="search" placeholder="搜英文或中文，比如 yoga 或 黄瓜" autocomplete="off">
+  <div id="listArea"></div>
+  <p class="foot">点任意一行 → 跳到这个词的卡片细背；★ 是“没记住”标记。</p>
+</section>
+
+</div>
+
+<script>
+var WORDS = [{"en":"luxury","ipa":"/ˈlʌkʃəri/","zh":"奢侈品","read":"LUX-u-ry（拉克-舍-瑞）","tip":"词尾 -ury 读“舍瑞”；奢侈品都贵，luxury 本身就自带贵气","page":1},{"en":"be accused of","ipa":"/bi əˈkjuːzd ɒv/","zh":"被控告","read":"be a-CCUSED of","tip":"accuse 是“指控”，被控告就是 be accused of，of 后面接罪名","page":1},{"en":"relationship","ipa":"/rɪˈleɪʃnʃɪp/","zh":"关系","read":"re-LA-tion-ship","tip":"relation（关系）+ ship（状态）= 关系；friendship 友谊也是 -ship 结尾","page":1},{"en":"rely on","ipa":"/rɪˈlaɪ ɒn/","zh":"依赖；依靠","read":"re-LY on","tip":"rely 读“瑞莱”，靠在上面就是 on，两个词连着背","page":1},{"en":"immigrate","ipa":"/ˈɪmɪɡreɪt/","zh":"移民","read":"IM-mi-grate","tip":"im-（进）+ migrate（迁移）= 移进去 → 移民","page":1},{"en":"waterproof","ipa":"/ˈwɔːtəpruːf/","zh":"防水的","read":"WA-ter-proof","tip":"water（水）+ proof（防…的）= 防水的，两个认识的词拼起来的","page":1},{"en":"endow with","ipa":"/ɪnˈdaʊ wɪð/","zh":"赋予","read":"en-DOW with","tip":"endow 读“因道”，with 后面接赋予的东西","page":1},{"en":"dye","ipa":"/daɪ/","zh":"染料；染色","read":"dye（读“戴”）","tip":"和 die 同音：染料 dye，就是给布“戴”上颜色","page":1},{"en":"cultural","ipa":"/ˈkʌltʃərəl/","zh":"文化的","read":"CUL-tu-ral","tip":"culture（文化）+ -al（形容词尾巴）","page":1},{"en":"take actions","ipa":"/teɪk ˈækʃnz/","zh":"采取行动","read":"take AC-tions","tip":"action 是“行动”，采取行动就是 take actions，整组背","page":1},{"en":"yoga","ipa":"/ˈjəʊɡə/","zh":"瑜伽","read":"YO-ga","tip":"和 yogurt（酸奶）同开头：做完瑜伽喝酸奶","page":1},{"en":"calligraphy","ipa":"/kəˈlɪɡrəfi/","zh":"书法","read":"cal-LI-gra-phy","tip":"calli-（美）+ graph（写）= 写得美 = 书法","page":1},{"en":"craftsman","ipa":"/ˈkrɑːftsmən/","zh":"工匠","read":"CRAFTS-man","tip":"craft（手艺）+ man（人）= 靠手艺吃饭的人","page":1},{"en":"aged","ipa":"/eɪdʒd/","zh":"年迈的","read":"aged（读“诶吉的”）","tip":"age（年龄）+ -d：年龄大了就是年迈的","page":1},{"en":"promotion","ipa":"/prəˈməʊʃn/","zh":"升职","read":"pro-MO-tion","tip":"pro-（向前）+ mot（动）：往前动一动就升职了；-tion 是名词尾巴","page":1},{"en":"repository","ipa":"/rɪˈpɒzətri/","zh":"宝库","read":"re-PO-si-to-ry","tip":"re-（回）+ pos（放）：东西都放回这里存着 → 宝库、仓库","page":1},{"en":"inner","ipa":"/ˈɪnə(r)/","zh":"内心的","read":"IN-ner","tip":"in（里面）派生出来的：里面的 → 内心的；反义 outer 外部的","page":1},{"en":"endure","ipa":"/ɪnˈdjʊə(r)/","zh":"忍受；忍耐","read":"en-DURE","tip":"dure 是“持续”：一直持续忍着 → 忍耐","page":1},{"en":"accuse","ipa":"/əˈkjuːz/","zh":"指控；控告","read":"a-CCUSE","tip":"和 excuse（借口）只差一点：accuse 是控告别人，excuse 是给自己找借口，别搞混","page":1},{"en":"risk","ipa":"/rɪsk/","zh":"危险；风险","read":"risk（瑞斯克）","tip":"短词硬记：take a risk 就是“冒险”","page":1},{"en":"folk","ipa":"/fəʊk/","zh":"民间的","read":"folk（佛克）","tip":"folk song 就是民歌，folk = 民间的、老百姓的","page":1},{"en":"manage","ipa":"/ˈmænɪdʒ/","zh":"设法做成某事","read":"MA-nage","tip":"manager（经理）的动词版：经理就是设法把事做成的人","page":1},{"en":"apart from","ipa":"/əˈpɑːt frɒm/","zh":"除……之外","read":"a-PART from","tip":"apart（分开）+ from：分出去不算在内 → 除……之外","page":1},{"en":"hesitant","ipa":"/ˈhezɪtənt/","zh":"犹豫的","read":"HE-si-tant","tip":"hesitate（犹豫）的形容词版，词尾 -ant","page":1},{"en":"dominance","ipa":"/ˈdɒmɪnəns/","zh":"支配地位","read":"DO-mi-nance","tip":"dominant（占优势的）+ -ance 名词尾巴","page":1},{"en":"in between","ipa":"/ɪn bɪˈtwiːn/","zh":"在中间","read":"in be-TWEEN","tip":"between 本来就是“在两者之间”，前面加 in 还是在中间","page":1},{"en":"turn ... into","ipa":"/tɜːn ˈɪntə/","zh":"把……变成……","read":"turn ... IN-to","tip":"turn（转）+ into（进入）：转进另一个样子 → 变成","page":1},{"en":"pass away","ipa":"/pɑːs əˈweɪ/","zh":"去世","read":"pass a-WAY","tip":"pass（过去）+ away（离开）：委婉说法，比 die 礼貌","page":1},{"en":"at conferences","ipa":"/ət ˈkɒnfərənsɪz/","zh":"在会议上","read":"at CON-fe-ren-ces","tip":"conference 是会议，at + 场合 = 在……上","page":1},{"en":"restore","ipa":"/rɪˈstɔː(r)/","zh":"修复","read":"re-STORE","tip":"re-（再）+ store（存）：恢复原样存回去 → 修复","page":1},{"en":"embroidery","ipa":"/ɪmˈbrɔɪdəri/","zh":"刺绣","read":"em-BROI-de-ry","tip":"一针一线绣出来的词，慢慢读四节，别漏最后的 -dery","page":1},{"en":"reputation","ipa":"/ˌrepjuˈteɪʃn/","zh":"名声；名誉","read":"re-pu-TA-tion","tip":"-tion 名词尾巴；reputation 就是别人嘴里的你","page":1},{"en":"feature","ipa":"/ˈfiːtʃə(r)/","zh":"以……为特色","read":"FEA-ture","tip":"名词是“特色”，动词就是“以……为特色”，一词两用","page":1},{"en":"devote ... to","ipa":"/dɪˈvəʊt tə/","zh":"奉献投入","read":"de-VOTE ... to","tip":"里面藏着 vote（投票）：把票都投给它 → 全身心奉献","page":1},{"en":"overseas","ipa":"/ˌəʊvəˈsiːz/","zh":"国外的；海外的","read":"o-ver-SEAS","tip":"over（越过）+ sea（海）：越过大海 → 海外的","page":1},{"en":"professional","ipa":"/prəˈfeʃənl/","zh":"专业人士","read":"pro-FE-ssio-nal","tip":"profession（职业）+ -al；既是“专业的”也是“专业人士”","page":1},{"en":"aspire","ipa":"/əˈspaɪə(r)/","zh":"渴望","read":"a-SPIRE","tip":"spire 是“尖塔”：心往高处够 → 渴望（成就）","page":1},{"en":"pursue","ipa":"/pəˈsjuː/","zh":"追求","read":"pur-SUE","tip":"sue 是“追”：一直往前追 → 追求","page":1},{"en":"be regarded as","ipa":"/bi rɪˈɡɑːdɪd æz/","zh":"被视为","read":"be re-GARD-ed as","tip":"regard（看作）+ as：被看作是……，as 后面接身份","page":1},{"en":"exploration","ipa":"/ˌekspləˈreɪʃn/","zh":"探索","read":"ex-plo-RA-tion","tip":"explore（探索）+ -tion，动词变名词","page":1},{"en":"fall behind","ipa":"/fɔːl bɪˈhaɪnd/","zh":"落后","read":"fall be-HIND","tip":"fall（落）+ behind（在后面）：落在后面 → 落后","page":1},{"en":"ceiling","ipa":"/ˈsiːlɪŋ/","zh":"上限","read":"CEI-ling","tip":"本义是天花板：够到天花板就是到上限了","page":1},{"en":"personality","ipa":"/ˌpɜːsəˈnæləti/","zh":"性格","read":"per-so-NA-li-ty","tip":"person（人）+ -ality：一个人身上的东西 → 性格","page":1},{"en":"wrap","ipa":"/ræp/","zh":"用……包裹","read":"wrap（读“瑞普”）","tip":"w 不发音！wrap 读“瑞普”，和 rap 同音","page":1},{"en":"landmark","ipa":"/ˈlændmɑːk/","zh":"地标","read":"LAND-mark","tip":"land（土地）+ mark（标记）：地上的标记 → 地标、里程碑","page":1},{"en":"commute","ipa":"/kəˈmjuːt/","zh":"通勤","read":"com-MUTE","tip":"每天家和单位之间来回跑 → 通勤，坐地铁背这个词正合适","page":1},{"en":"registered nurse","ipa":"/ˈredʒɪstəd nɜːs/","zh":"注册护士","read":"RE-gi-stered nurse","tip":"register（注册）+ nurse（护士）：注册在案的护士","page":1},{"en":"employer","ipa":"/ɪmˈplɔɪə(r)/","zh":"雇主","read":"em-PLOY-er","tip":"employ（雇佣）+ -er（人）：雇人的人；employee 是员工，差一个 e","page":1},{"en":"complex","ipa":"/ˈkɒmpleks/","zh":"复杂的","read":"COM-plex","tip":"com-（一起）+ plex（编织）：缠在一起 → 复杂的","page":1},{"en":"be involved in","ipa":"/bi ɪnˈvɒlvd ɪn/","zh":"卷入；涉及","read":"be in-VOLVED in","tip":"in 后面接事情，整个短语连着背","page":1},{"en":"stick","ipa":"/stɪk/","zh":"坚持","read":"stick（斯迪克）","tip":"本义“粘住”：粘住不放 → 坚持；stick to 是“坚持做某事”","page":1},{"en":"challenge","ipa":"/ˈtʃælɪndʒ/","zh":"挑战","read":"CHA-llenge","tip":"开头 ch 读“吃”，结尾 -enge 读“林吉”","page":1},{"en":"determine","ipa":"/dɪˈtɜːmɪn/","zh":"决定","read":"de-TER-mine","tip":"termin 是“界限”：划下界限、定下来 → 决定、确定","page":1},{"en":"cucumber","ipa":"/ˈkjuːkʌmbə(r)/","zh":"黄瓜","read":"CU-cum-ber","tip":"开头 cu- 读“丘”；凉拌黄瓜的黄瓜","page":2},{"en":"under normal circumstances","ipa":"/ˈʌndə ˈnɔːml ˈsɜːkəmstɑːnsɪz/","zh":"正常情况下","read":"UN-der NOR-mal CIR-cum-stan-ces","tip":"长短语分三块背：under / normal / circumstances（情况）","page":2},{"en":"attract","ipa":"/əˈtrækt/","zh":"吸引","read":"a-TTRACT","tip":"tract 是“拉”：把人拉过来 → 吸引；tractor 是拖拉机，同根","page":2},{"en":"undergraduate","ipa":"/ˌʌndəˈɡrædʒuət/","zh":"大学生","read":"un-der-GRA-du-ate","tip":"under（下）+ graduate（毕业生）：还没毕业 → 大学生","page":2},{"en":"alumni","ipa":"/əˈlʌmnaɪ/","zh":"校友","read":"a-LUM-ni","tip":"结尾 -i 读“奈”；这是复数，单数是 alumnus","page":2},{"en":"recipe","ipa":"/ˈresəpi/","zh":"食谱","read":"RE-ci-pe","tip":"结尾 -pe 要读出“皮”，别读成“瑞赛普”；菜谱、处方都是它","page":2},{"en":"top-up exam","ipa":"/ˈtɒp ʌp ɪɡˈzæm/","zh":"专升本考试","read":"top-up e-XAM","tip":"top（顶）+ up（上）：往上升的考试 → 专升本","page":2},{"en":"go viral","ipa":"/ɡəʊ ˈvaɪrəl/","zh":"爆红；火了","read":"go VI-ral","tip":"viral 本义“病毒的”：像病毒一样传开 → 爆红","page":2},{"en":"pursue","ipa":"/pəˈsjuː/","zh":"追求","read":"pur-SUE","tip":"这个词在两页笔记里出现了两次，说明常考，重点背","page":2},{"en":"latte","ipa":"/ˈlɑːteɪ/","zh":"拿铁咖啡","read":"LA-tte（读“拉忒”）","tip":"意大利词；和 later（后来）拼写像，别搞混","page":2},{"en":"be famous for","ipa":"/bi ˈfeɪməs fɔː/","zh":"因……而出名","read":"be FA-mous for","tip":"famous（出名）+ for（因为）：for 后面接出名的原因","page":2},{"en":"heritage","ipa":"/ˈherɪtɪdʒ/","zh":"遗产","read":"HE-ri-tage","tip":"herit- 是“继承”：继承下来的东西 → 遗产、传统","page":2},{"en":"extracurricular","ipa":"/ˈekstrə kəˈrɪkjələ(r)/","zh":"学校课程以外的","read":"ex-tra-cur-RI-cu-lar","tip":"extra（外）+ curriculum（课程）：课程之外的","page":2},{"en":"die for","ipa":"/daɪ fɔː/","zh":"渴望，极想得到","read":"die for","tip":"直译“为它去死”：想要到不行 → 极想得到，夸张说法","page":2},{"en":"wasteland","ipa":"/ˈweɪstlænd/","zh":"荒地","read":"WASTE-land","tip":"waste（废弃）+ land（土地）：废弃的土地 → 荒地","page":2},{"en":"welding","ipa":"/ˈweldɪŋ/","zh":"焊接","read":"WEL-ding","tip":"weld（焊接）+ -ing；welder 是焊接工，同根","page":2},{"en":"dedication","ipa":"/ˌdedɪˈkeɪʃn/","zh":"奉献","read":"de-di-CA-tion","tip":"dedicate（奉献）+ -tion；和 devote 意思相近，成对记","page":2},{"en":"originate from","ipa":"/əˈrɪdʒɪneɪt frɒm/","zh":"来自……","read":"o-RI-gi-nate from","tip":"origin（起源）一家：originate from = 来自、起源于","page":2},{"en":"celebrity","ipa":"/səˈlebrəti/","zh":"名流","read":"ce-LE-bri-ty","tip":"celebrate（庆祝）一家：天天被围着的人 → 名人","page":2},{"en":"exhausted","ipa":"/ɪɡˈzɔːstɪd/","zh":"累垮的","read":"ex-HAUS-ted","tip":"exhaust 本义“抽干、耗尽”：精力被抽干 → 累垮的","page":2},{"en":"durable","ipa":"/ˈdjʊərəbl/","zh":"持久的；耐用的","read":"DU-ra-ble","tip":"dur- 是“持续”：during（在……期间）同根，能持续 → 耐用的","page":2},{"en":"analysis","ipa":"/əˈnæləsɪs/","zh":"分析","read":"a-NA-ly-sis","tip":"结尾 -sis 读“西斯”；重音在第二个音节","page":2},{"en":"connection","ipa":"/kəˈnekʃn/","zh":"联系","read":"co-NNEC-tion","tip":"connect（连接）+ -tion：连上了就有联系","page":2},{"en":"fig","ipa":"/fɪɡ/","zh":"无花果","read":"fig（读“菲格”）","tip":"三个字母的短词，脑子里配一张无花果的图最好记","page":2},{"en":"therapy","ipa":"/ˈθerəpi/","zh":"治疗","read":"THE-ra-py","tip":"th 要咬舌头读 /θ/；therapist 是治疗师","page":2},{"en":"engineering","ipa":"/ˌendʒɪˈnɪərɪŋ/","zh":"工程；工程学","read":"en-gi-NEE-ring","tip":"engine（发动机、引擎）派生：和发动机打交道 → 工程","page":2},{"en":"colleague","ipa":"/ˈkɒliːɡ/","zh":"同事","read":"CO-lleague（读“考利格”）","tip":"结尾 -league 读“利格”；和 college（大学）只差两个字母，别搞混","page":2},{"en":"celebrity","ipa":"/səˈlebrəti/","zh":"名人；名流","read":"ce-LE-bri-ty","tip":"笔记里第二次出现这个词，必背","page":2},{"en":"awe","ipa":"/ɔː/","zh":"敬畏；惊叹","read":"awe（读“哦——”拉长）","tip":"三个字母一个音：看到厉害的东西张嘴“哦——”","page":2},{"en":"work overtime","ipa":"/wɜːk ˈəʊvətaɪm/","zh":"加班","read":"work O-ver-time","tip":"over（超过）+ time（时间）：超出时间干活 → 加班","page":2},{"en":"blend","ipa":"/blend/","zh":"混合物","read":"blend（读“布兰德”）","tip":"bl- 开头一口气读完；混合、搅拌都是它","page":2},{"en":"be proud of","ipa":"/bi praʊd ɒv/","zh":"为……感到骄傲","read":"be PROUD of","tip":"proud（骄傲）+ of：of 后面接骄傲的对象，造句背最牢","page":2},{"en":"add ... to","ipa":"/æd tə/","zh":"增加","read":"add ... to","tip":"add（加）+ to（到）：把……加到……里面","page":2},{"en":"reservation","ipa":"/ˌrezəˈveɪʃn/","zh":"预定","read":"re-ser-VA-tion","tip":"reserve（预订）+ -tion；订酒店、订座位都用它","page":2},{"en":"vinegar","ipa":"/ˈvɪnɪɡə(r)/","zh":"醋","read":"VI-ne-gar","tip":"三节分开慢慢读；醋是酸的，读起来也冲","page":2},{"en":"noticeable","ipa":"/ˈnəʊtɪsəbl/","zh":"显而易见的","read":"NO-ti-cea-ble","tip":"notice（注意到）+ -able：能被注意到的 → 显而易见的","page":2},{"en":"client","ipa":"/ˈklaɪənt/","zh":"委托人；当事人","read":"CLI-ent（读“克莱恩特”）","tip":"律师、公司的客户都叫 client","page":2},{"en":"when it comes to","ipa":"/wen ɪt kʌmz tə/","zh":"当……谈及","read":"when it COMES to","tip":"直译“当它来到……”：谈到某个话题时用，写作文开头很好用","page":2},{"en":"all walks of life","ipa":"/ɔːl wɔːks ɒv laɪf/","zh":"各行各业","read":"all WALKS of life","tip":"walk 在这里是“行当”：人生各种行当 → 各行各业","page":2},{"en":"significant","ipa":"/sɪɡˈnɪfɪkənt/","zh":"显著的","read":"sig-NI-fi-cant","tip":"sign（标志）打头：有标志性意义 → 显著的、重要的","page":2},{"en":"exercise","ipa":"/ˈeksəsaɪz/","zh":"锻炼","read":"EX-er-cise","tip":"既是“锻炼”也是“练习、习题”，一词多义，都常考","page":2},{"en":"preserve","ipa":"/prɪˈzɜːv/","zh":"保护","read":"pre-SERVE","tip":"pre-（提前）+ serve（保存）：提前保存好 → 保护","page":2},{"en":"have a big impact on","ipa":"/hæv ə bɪɡ ˈɪmpækt ɒn/","zh":"对……有巨大影响","read":"have a big IM-pact on","tip":"impact（影响）是核心词，on 后面接受影响的东西","page":2},{"en":"capable","ipa":"/ˈkeɪpəbl/","zh":"有能力的","read":"CA-pa-ble","tip":"-able 是“能够”：be capable of 就是“能做某事”","page":2},{"en":"ingredient","ipa":"/ɪnˈɡriːdiənt/","zh":"原料","read":"in-GRE-di-ent","tip":"四节慢读；做菜、做东西用的原料都是它","page":2},{"en":"aerospace","ipa":"/ˈeərəʊspeɪs/","zh":"航空","read":"AE-ro-space","tip":"aero-（空气）+ space（太空）：空气 + 太空 → 航空航天","page":2},{"en":"a string of","ipa":"/ə strɪŋ ɒv/","zh":"一系列","read":"a STRING of","tip":"string 本义“绳子”：串成一串 → 一系列","page":2}];
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+/* ---- storage (safe fallback) ---- */
+var storeOK=true;
+try{localStorage.setItem("__t","1");localStorage.removeItem("__t")}catch(e){storeOK=false}
+var mem={};
+function loadSet(k){try{if(storeOK){var v=localStorage.getItem(k);return v?JSON.parse(v):[]}var m=mem[k];return m?m.slice():[]}catch(e){return[]}}
+function saveSet(k,arr){try{if(storeOK){localStorage.setItem(k,JSON.stringify(arr))}else{mem[k]=arr.slice()}}catch(e){mem[k]=arr.slice()}}
+var known=new Set(loadSet("bei100_known"));
+var unknown=new Set(loadSet("bei100_unknown"));
+function persist(){saveSet("bei100_known",Array.from(known));saveSet("bei100_unknown",Array.from(unknown))}
+function markKnown(i){known.add(i);unknown.delete(i);persist();refreshProgress()}
+function markUnknown(i){unknown.add(i);known.delete(i);persist();refreshProgress()}
+function toggleUnknown(i){if(unknown.has(i)){unknown.delete(i)}else{unknown.add(i);known.delete(i)}persist();refreshProgress()}
+/* ---- speech ---- */
+var voice=null;
+function pickVoice(){try{var vs=speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(/^en[-_]GB/i.test(vs[i].lang)){voice=vs[i];return}}for(var j=0;j<vs.length;j++){if(/^en/i.test(vs[j].lang)){voice=vs[j];return}}}catch(e){}}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(text){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text.replace(/\.\.\./g," "));u.lang="en-GB";if(voice)u.voice=voice;u.rate=0.88;speechSynthesis.speak(u)}catch(e){}}
+/* ---- views ---- */
+function show(id){var vs=document.querySelectorAll(".view");for(var i=0;i<vs.length;i++)vs[i].classList.remove("on");$(id).classList.add("on");window.scrollTo(0,0)}
+function refreshProgress(){
+  $("homeKnown").textContent=known.size;
+  $("homeUnk").textContent=unknown.size;
+  $("homeRest").textContent=100-known.size-unknown.size;
+  $("homeBar").style.width=known.size+"%";
+  $("cKnown").textContent=known.size;
+  $("cUnk").textContent=unknown.size;
+  $("cBar").style.width=(cardList.length?((cardPos+1)/cardList.length*100):0)+"%";
+}
+$("goCard").addEventListener("click",function(){show("v-card");renderCard()});
+$("goQuiz").addEventListener("click",function(){show("v-quiz");startQuiz(null)});
+$("goList").addEventListener("click",function(){show("v-list");renderList()});
+var backs=document.querySelectorAll("[data-back]");
+for(var bi=0;bi<backs.length;bi++)backs[bi].addEventListener("click",function(){show("v-home");refreshProgress()});
+/* ---- card mode ---- */
+var cardFilter="all", cardRandom=false, cardList=[], cardPos=0, flipped=false;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function buildCardList(keepIdx){
+  var list=[];
+  for(var i=0;i<WORDS.length;i++){
+    if(cardFilter==="p1"&&WORDS[i].page!==1)continue;
+    if(cardFilter==="p2"&&WORDS[i].page!==2)continue;
+    if(cardFilter==="unk"&&!unknown.has(i))continue;
+    list.push(i);
+  }
+  if(cardRandom)list=shuffle(list);
+  cardList=list;
+  if(keepIdx!=null&&list.indexOf(keepIdx)>=0){cardPos=list.indexOf(keepIdx)}
+  else if(cardPos>=list.length){cardPos=0}
+  flipped=false;
+}
+var fchips=document.querySelectorAll("#cardFilters .chip");
+for(var fi=0;fi<fchips.length;fi++){fchips[fi].addEventListener("click",function(){
+  for(var k=0;k<fchips.length;k++)fchips[k].classList.remove("on");
+  this.classList.add("on");cardFilter=this.getAttribute("data-f");cardPos=0;buildCardList();renderCard();
+})}
+$("mSeq").addEventListener("click",function(){cardRandom=false;$("mSeq").classList.add("on");$("mRnd").classList.remove("on");var cur=cardList[cardPos];buildCardList(cur);renderCard()});
+$("mRnd").addEventListener("click",function(){cardRandom=true;$("mRnd").classList.add("on");$("mSeq").classList.remove("on");buildCardList();cardPos=0;renderCard()});
+function renderCard(){
+  var area=$("cardArea");
+  $("cTotal").textContent=cardList.length;
+  $("cPos").textContent=cardList.length?cardPos+1:0;
+  if(!cardList.length){
+    area.innerHTML='<div class="empty">这个分组里还没有词。<br>（“只看没记住”要先在背词或词表里点 ★ 标记几个）</div>';
+    refreshProgress();return;
+  }
+  var idx=cardList[cardPos], w=WORDS[idx];
+  var longCls=w.en.length>16?" long":"";
+  var star=unknown.has(idx)?" ★ 没记住":"";
+  var ansHtml=flipped?
+    '<div class="answer"><div class="zh">'+esc(w.zh)+'</div><div class="tip"><b>小技巧：</b>'+esc(w.tip)+'</div></div>':
+    '<div class="answer hiddenAns"></div>';
+  area.innerHTML=
+    '<div class="wcard" id="theCard">'+
+      '<span class="pg">手写笔记第 '+w.page+' 页 · 总第 '+(idx+1)+' 个'+esc(star)+'</span>'+
+      '<div class="en'+longCls+'">'+esc(w.en)+'</div>'+
+      '<div class="ipa">'+esc(w.ipa)+'</div>'+
+      '<div class="read">读法：'+esc(w.read)+'</div>'+
+      '<button class="speakbtn" id="btnSpeak">🔊 朗读</button>'+
+      ansHtml+
+    '</div>'+
+    '<div class="row2">'+
+      (flipped?
+        '<button class="unk" id="btnUnk">没记住 ★</button><button class="know" id="btnKnow">记住了 ✓</button>':
+        '<button class="showans" id="btnFlip">看答案（中文 + 小技巧）</button>')+
+    '</div>'+
+    '<div class="navrow"><button id="btnPrev">← 上一个</button><button id="btnNext">下一个 →</button></div>';
+  $("btnSpeak").addEventListener("click",function(e){e.stopPropagation();speak(w.en)});
+  $("theCard").addEventListener("click",function(){if(!flipped){flipped=true;renderCard()}});
+  var bf=$("btnFlip");if(bf)bf.addEventListener("click",function(){flipped=true;renderCard()});
+  var bk=$("btnKnow");if(bk)bk.addEventListener("click",function(){markKnown(idx);nextCard()});
+  var bu=$("btnUnk");if(bu)bu.addEventListener("click",function(){markUnknown(idx);nextCard()});
+  $("btnPrev").addEventListener("click",function(){if(cardPos>0){cardPos--;flipped=false;renderCard()}});
+  $("btnNext").addEventListener("click",function(){nextCard()});
+  refreshProgress();
+}
+function nextCard(){
+  if(cardFilter==="unk"){buildCardList();if(cardPos>=cardList.length)cardPos=Math.max(0,cardList.length-1)}
+  else if(cardPos<cardList.length-1){cardPos++}
+  flipped=false;renderCard();
+}
+/* ---- quiz mode ---- */
+var quiz=null;
+function startQuiz(pool){
+  var base=pool&&pool.length?pool.slice():WORDS.map(function(_,i){return i});
+  var qs=shuffle(base).slice(0,10);
+  quiz={items:qs.map(function(idx){
+    var others=shuffle(WORDS.map(function(_,i){return i}).filter(function(i){return WORDS[i].en!==WORDS[idx].en}));
+    var opts=shuffle([idx,others[0],others[1],others[2]]);
+    return {idx:idx,opts:opts};
+  }),pos:0,score:0,wrong:[],answered:false};
+  renderQuiz();
+}
+function renderQuiz(){
+  var area=$("quizArea");
+  if(!quiz||!quiz.items.length){area.innerHTML='<div class="empty">暂时没有题目。</div>';return}
+  if(quiz.pos>=quiz.items.length){
+    var wrongBtn=quiz.wrong.length?'<button class="nextbtn" id="qWrong" style="margin-top:10px;background:var(--red)">只练错题（'+quiz.wrong.length+' 题）</button>':"";
+    area.innerHTML='<div class="qcard"><div class="score"><div>这一轮得分</div><div class="n">'+quiz.score+' / '+quiz.items.length+'</div>'+
+      '<div class="sub">'+(quiz.wrong.length?("错的 "+quiz.wrong.length+" 题已自动标成 ★ 没记住，去“背单词 → 只看没记住”里重点背。"):"全对，太棒了！")+'</div></div>'+
+      '<button class="nextbtn" id="qAgain">再来一轮</button>'+wrongBtn+
+      '<button class="nextbtn" id="qHome" style="margin-top:10px;background:#fff;color:var(--ink);border:1.5px solid var(--line)">返回首页</button></div>';
+    $("qAgain").addEventListener("click",function(){startQuiz(null)});
+    var qw=$("qWrong");if(qw)qw.addEventListener("click",function(){startQuiz(quiz.wrong)});
+    $("qHome").addEventListener("click",function(){show("v-home");refreshProgress()});
+    return;
+  }
+  var q=quiz.items[quiz.pos], w=WORDS[q.idx];
+  var optsHtml=q.opts.map(function(oi,pi){
+    return '<button class="opt" data-oi="'+oi+'">'+(pi+1)+'. '+esc(WORDS[oi].en)+'<small>'+esc(WORDS[oi].ipa)+'</small></button>';
+  }).join("");
+  area.innerHTML='<div class="counts" style="margin-bottom:10px;font-size:15px"><span>第 <b>'+(quiz.pos+1)+'</b> / '+quiz.items.length+' 题</span><span>·</span><span>已答对 <b>'+quiz.score+'</b></span></div>'+
+    '<div class="qcard"><div class="qzh">'+esc(w.zh)+'</div><div class="qhint">哪个英文是这个意思？点 🔊 可以听正确读音</div>'+optsHtml+
+    '<div class="qfb" id="qFb"></div><div id="qNext"></div></div>';
+  var btns=area.querySelectorAll(".opt");
+  for(var i=0;i<btns.length;i++){btns[i].addEventListener("click",function(){
+    if(quiz.answered)return;quiz.answered=true;
+    var picked=parseInt(this.getAttribute("data-oi"),10);
+    var all=area.querySelectorAll(".opt");
+    for(var k=0;k<all.length;k++){all[k].disabled=true;if(parseInt(all[k].getAttribute("data-oi"),10)===q.idx)all[k].classList.add("right")}
+    if(picked===q.idx){quiz.score++;$("qFb").textContent="✓ 答对了！";$("qFb").style.color="var(--green)"}
+    else{this.classList.add("wrong");markUnknown(q.idx);quiz.wrong.push(q.idx);$("qFb").textContent="✗ 答错了，正确答案是 "+w.en;$("qFb").style.color="var(--red)"}
+    speak(w.en);
+    $("qNext").innerHTML='<button class="nextbtn" id="qGo">'+(quiz.pos<quiz.items.length-1?"下一题 →":"看成绩")+'</button>';
+    $("qGo").addEventListener("click",function(){quiz.pos++;quiz.answered=false;renderQuiz()});
+  })}
+}
+/* ---- list mode ---- */
+function renderList(){
+  var q=($("searchBox").value||"").trim().toLowerCase();
+  var area=$("listArea"), html="", n=0;
+  for(var i=0;i<WORDS.length;i++){
+    var w=WORDS[i];
+    if(q&&w.en.toLowerCase().indexOf(q)<0&&w.zh.indexOf(q)<0)continue;
+    n++;
+    html+='<div class="lrow" data-i="'+i+'"><span class="num">'+(i+1)+'</span><div class="main"><div class="len">'+esc(w.en)+'</div><div class="lipa">'+esc(w.ipa)+' · 第'+w.page+'页</div><div class="lzh">'+esc(w.zh)+'</div></div>'+
+      '<button class="iconbtn" data-act="speak" data-i="'+i+'" aria-label="朗读">🔊</button>'+
+      '<button class="iconbtn'+(unknown.has(i)?" starred":"")+'" data-act="star" data-i="'+i+'" aria-label="标没记住">★</button></div>';
+  }
+  area.innerHTML=html||'<div class="empty">没搜到，换个词试试。</div>';
+  var rows=area.querySelectorAll(".lrow");
+  for(var r=0;r<rows.length;r++){rows[r].addEventListener("click",function(e){
+    var act=e.target.getAttribute&&e.target.getAttribute("data-act");
+    var idx=parseInt(this.getAttribute("data-i"),10);
+    if(act==="speak"){speak(WORDS[idx].en);return}
+    if(act==="star"){toggleUnknown(idx);renderList();return}
+    cardFilter="all";cardRandom=false;$("mSeq").classList.add("on");$("mRnd").classList.remove("on");
+    var chips=document.querySelectorAll("#cardFilters .chip");for(var c=0;c<chips.length;c++)chips[c].classList.toggle("on",chips[c].getAttribute("data-f")==="all");
+    buildCardList(idx);show("v-card");renderCard();
+  })}
+}
+$("searchBox").addEventListener("input",renderList);
+/* init */
+buildCardList();
+refreshProgress();
+</script>
+</body>
+</html>
